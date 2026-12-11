@@ -308,9 +308,9 @@
 
 <dialog class="result" id="dlg">
   <h3>Заявка готова</h3>
-  <p id="dlg-hint">Скопируйте текст и отправьте его в чате с психологом — или нажмите «Открыть чат».</p>
+  <p id="dlg-hint">Нажмите «Отправить в MAX» — откроется выбор беседы с уже готовым текстом. Останется выбрать чат и отправить.</p>
   <pre id="dlg-text"></pre>
-  <button class="btn" id="dlg-open" type="button">Открыть чат с психологом</button>
+  <button class="btn" id="dlg-open" type="button">Отправить в MAX</button>
   <div class="row" style="margin-top:10px">
     <button class="btn secondary" id="dlg-copy" type="button">Скопировать</button>
     <button class="btn ghost" id="dlg-close" type="button">Закрыть</button>
@@ -476,9 +476,11 @@ document.getElementById('dlg-copy').addEventListener('click', () => {
 });
 document.getElementById('dlg-close').addEventListener('click', () => document.getElementById('dlg').close());
 document.getElementById('dlg-open').addEventListener('click', () => {
-  copy(document.getElementById('dlg-text').textContent);
-  window.open(CONFIG.chatUrl, '_blank');
-  toast('Текст скопирован — вставьте его в чате');
+  const text = document.getElementById('dlg-text').textContent;
+  copy(text);
+  // :share открывает в MAX выбор беседы с уже подставленным текстом заявки
+  window.open('https://max.ru/:share?text=' + encodeURIComponent(text), '_blank');
+  toast('Откройте MAX, выберите беседу и отправьте');
 });
 
 /* ================= дыхание ================= */
