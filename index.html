@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<title>Психологическая служба — рядом</title>
+<style>
+  :root{
+    --bg:#eef2f9; --card:#ffffff; --ink:#1b2435; --muted:#67748a; --line:#e3e9f4;
+    --accent:#2f6fed; --accent-soft:#e8f0ff; --mint:#3f9d78; --mint-soft:#e6f5ee;
+    --warm:#f0a12b; --warm-soft:#fff2df; --danger:#d9483b; --radius:18px;
+    --shadow:0 10px 30px rgba(26,45,90,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:92px;
+  }
+  .app{max-width:560px;margin:0 auto;padding:0 14px 24px}
+  header.top{
+    margin:0 -14px 18px; padding:26px 20px 22px; color:#fff;
+    background:linear-gradient(135deg,#2f6fed 0%,#5b8cf7 55%,#7bc4a4 130%);
+    border-radius:0 0 26px 26px; box-shadow:var(--shadow);
+  }
+  header.top .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  header.top h1{font-size:23px;line-height:1.2;margin:8px 0 6px;font-weight:700}
+  header.top p{margin:0;font-size:14px;opacity:.92}
+  .pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:6px 12px;border-radius:999px;font-size:12.5px}
+  .panel{display:none;animation:in .25s ease}
+  .panel.active{display:block}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card h3{font-size:15px;margin:16px 0 8px}
+  .card p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+  label.f{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+  input[type=text],input[type=tel],textarea,select{
+    width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+    font:inherit;color:var(--ink);background:#fbfcff;outline:none;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff}
+  textarea{min-height:88px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chip{
+    border:1.5px solid var(--line);background:#fbfcff;color:var(--ink);
+    padding:9px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:#15419c;font-weight:600}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    padding:15px 18px;border-radius:14px;border:0;font:inherit;font-size:16px;font-weight:650;
+    background:var(--accent);color:#fff;cursor:pointer;margin-top:16px;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.secondary{background:var(--accent-soft);color:#15419c}
+  .btn.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.mint{background:var(--mint)}
+  .row{display:flex;gap:10px}
+  .row .btn{margin-top:0}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+  .agree{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13.5px;color:var(--muted)}
+  .agree input{width:20px;height:20px;margin-top:1px;accent-color:var(--accent);flex:0 0 auto}
+  .wish{
+    background:linear-gradient(140deg,#fff7ea,#fdece0 60%,#e9f4ff);
+    border:1px solid #f6e2c9;border-radius:22px;padding:24px 20px;text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .wish .date{font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:#a8794a}
+  .wish .text{font-size:20px;line-height:1.35;font-weight:600;margin:14px 0 6px;color:#5a3a1c}
+  .wish .who{font-size:13px;color:#9a7a5c}
+  .steps{counter-reset:s;margin:0;padding:0;list-style:none}
+  .steps li{position:relative;padding-left:38px;margin:0 0 14px;font-size:14.5px;color:var(--muted)}
+  .steps li:before{
+    counter-increment:s;content:counter(s);position:absolute;left:0;top:-1px;
+    width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:#15419c;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  .steps li b{color:var(--ink);display:block;margin-bottom:2px;font-weight:600}
+  .breath{text-align:center;padding:8px 0 4px}
+  .circle{
+    width:170px;height:170px;margin:14px auto;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#8fd6b6,#3f9d78);
+    box-shadow:0 12px 30px rgba(63,157,120,.28);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px;
+    transition:transform 4s ease-in-out;
+  }
+  .circle.inhale{transform:scale(1.18)}
+  .circle.exhale{transform:scale(.86)}
+  .phones{display:grid;gap:10px;margin-top:8px}
+  .phone{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:14px 16px;border-radius:14px;border:1.5px solid var(--line);background:#fbfcff;
+    color:var(--ink);text-decoration:none;font-weight:600;
+  }
+  .phone small{display:block;font-weight:400;color:var(--muted);font-size:12.5px;margin-top:2px}
+  .phone span.num{color:var(--accent);white-space:nowrap}
+  .alert{
+    background:var(--warm-soft);border:1px solid #f4d9ae;border-radius:14px;padding:13px 15px;
+    font-size:13.5px;color:#7a5420;margin-bottom:10px;
+  }
+  nav.tabs{
+    position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  nav.tabs .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+  nav.tabs button{
+    background:none;border:0;font:inherit;font-size:11.5px;color:var(--muted);
+    display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;cursor:pointer;border-radius:12px;
+  }
+  nav.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:600}
+  nav.tabs button[aria-selected="true"] svg{stroke:var(--accent)}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:108px;
+    background:#16233d;color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;
+    opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center;z-index:30;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  dialog.result{
+    border:0;border-radius:20px;padding:22px;max-width:440px;width:calc(100% - 32px);
+    box-shadow:0 24px 60px rgba(16,28,52,.28);
+  }
+  dialog.result::backdrop{background:rgba(16,28,52,.45)}
+  dialog.result h3{margin:0 0 8px;font-size:18px}
+  dialog.result p{color:var(--muted);font-size:14px;margin:0 0 12px}
+  dialog.result pre{
+    white-space:pre-wrap;background:#f6f8fc;border-radius:12px;padding:12px;font-size:13px;
+    max-height:220px;overflow:auto;color:#2b3a55;margin:0 0 14px;
+  }
+  .muted{color:var(--muted);font-size:13px}
+  .tag{display:inline-block;background:var(--mint-soft);color:#22694f;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600}
+  .fact{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}
+  .fact .tag{flex:0 0 auto;margin-top:1px}
+  .fact p{margin:0;font-size:14px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="eyebrow">Психологическая служба</div>
+    <h1>Рядом — когда нужна поддержка</h1>
+    <p>Записаться на консультацию, получить пожелание на день или просто выдохнуть.</p>
+    <div class="pill">🔒 конфиденциально · без осуждения</div>
+  </header>
+
+  <!-- ===================== ЗАЯВКА ===================== -->
+  <section class="panel active" id="p-request" role="tabpanel">
+    <div class="card">
+      <h2>Заявка на консультацию</h2>
+      <p>Заполните — психолог свяжется с вами в рабочее время. Это займёт минуту.</p>
+
+      <label class="f">Кто обращается</label>
+      <div class="chips" data-group="who">
+        <button class="chip" type="button" data-val="Родитель" aria-pressed="true">Родитель</button>
+        <button class="chip" type="button" data-val="Ученик" aria-pressed="false">Ученик</button>
+        <button class="chip" type="button" data-val="Педагог" aria-pressed="false">Педагог</button>
+      </div>
+
+      <label class="f" for="name">Имя</label>
+      <input id="name" type="text" placeholder="Как к вам обращаться" autocomplete="name">
+
+      <label class="f" for="klass">Класс</label>
+      <select id="klass">
+        <option value="">— не указан —</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option>
+        <option>5</option><option>6</option><option>7</option><option>8</option>
+        <option>9</option><option>10</option><option>11</option>
+        <option>Взрослый (не ученик)</option>
+      </select>
+
+      <label class="f" for="contact">Как связаться</label>
+      <input id="contact" type="tel" placeholder="Телефон или ник в MAX" autocomplete="tel">
+
+      <label class="f">Что беспокоит</label>
+      <div class="chips" data-group="topic">
+        <button class="chip" type="button" data-val="Учёба и мотивация" aria-pressed="false">Учёба</button>
+        <button class="chip" type="button" data-val="Тревога и стресс" aria-pressed="false">Тревога</button>
+        <button class="chip" type="button" data-val="Отношения со сверстниками" aria-pressed="false">Отношения</button>
+        <button class="chip" type="button" data-val="Конфликты и травля" aria-pressed="false">Конфликты</button>
+        <button class="chip" type="button" data-val="Выбор пути и профориентация" aria-pressed="false">Профориентация</button>
+        <button class="chip" type="button" data-val="Другое" aria-pressed="false">Другое</button>
+      </div>
+
+      <label class="f">Когда удобно</label>
+      <div class="chips" data-group="when">
+        <button class="chip" type="button" data-val="До уроков" aria-pressed="false">До уроков</button>
+        <button class="chip" type="button" data-val="На перемене" aria-pressed="false">На перемене</button>
+        <button class="chip" type="button" data-val="После уроков" aria-pressed="false">После уроков</button>
+        <button class="chip" type="button" data-val="Не важно" aria-pressed="true">Не важно</button>
+      </div>
+
+      <label class="f" for="comment">Что важно сказать сразу</label>
+      <textarea id="comment" placeholder="Пара слов о ситуации — необязательно"></textarea>
+
+      <div class="agree">
+        <input type="checkbox" id="consent">
+        <label for="consent">Согласен(-на) на обработку этих данных для записи на консультацию. Текст читает только психолог.</label>
+      </div>
+
+      <button class="btn" id="send-request" type="button">Отправить заявку</button>
+      <div class="hint">Заявка никуда не уходит автоматически: приложение подготовит текст, а отправить его вы сможете в чате с психологом — так вы видите, что именно отправляете.</div>
+    </div>
+  </section>
+
+  <!-- ===================== ПОЖЕЛАНИЕ ===================== -->
+  <section class="panel" id="p-wish" role="tabpanel">
+    <div class="wish" id="wish-card">
+      <div class="date" id="wish-date">сегодня</div>
+      <div class="text" id="wish-text">…</div>
+      <div class="who">от психологической службы</div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn secondary" id="wish-next" type="button">Ещё пожелание</button>
+      <button class="btn ghost" id="wish-share" type="button">Поделиться</button>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>Зачем это</h3>
+      <p>Маленькая практика внимания к себе. Пожелание можно сохранить и перечитать, когда день идёт не по плану.</p>
+    </div>
+  </section>
+
+  <!-- ===================== ПОМОЩЬ ===================== -->
+  <section class="panel" id="p-help" role="tabpanel">
+    <div class="card">
+      <h2>Если трудно прямо сейчас</h2>
+      <div class="alert">Если есть угроза жизни — звоните <b>112</b>. Это не слабость, а забота о себе.</div>
+      <div class="breath">
+        <div class="circle" id="bcircle">дыши</div>
+        <div class="muted" id="bhint">4 секунды вдох · 4 задержка · 6 выдох</div>
+      </div>
+      <button class="btn mint" id="bstart" type="button">Дышать вместе 1 минуту</button>
+    </div>
+
+    <div class="card">
+      <h2>Куда позвонить</h2>
+      <div class="phones">
+        <a class="phone" href="tel:88002000122">
+          <span>Детский телефон доверия<small>бесплатно, анонимно, круглосуточно</small></span>
+          <span class="num">8-800-2000-122</span>
+        </a>
+        <a class="phone" href="tel:112">
+          <span>Экстренные службы<small>если опасность прямо сейчас</small></span>
+          <span class="num">112</span>
+        </a>
+        <a class="phone" href="#" id="phone-psy">
+          <span>Психолог школы<small>каб. 70 · пн–пт, 9:00–16:00</small></span>
+          <span class="num">написать</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== О СЛУЖБЕ ===================== -->
+  <section class="panel" id="p-about" role="tabpanel">
+    <div class="card">
+      <h2>Как проходит консультация</h2>
+      <ol class="steps">
+        <li><b>Заявка</b>Вы оставляете её в приложении или пишете психологу в MAX.</li>
+        <li><b>Договорённость</b>Психолог отвечает и подбирает время — обычно в течение учебного дня.</li>
+        <li><b>Встреча</b>30–45 минут в кабинете 70 или онлайн. Можно прийти одному или с родителем.</li>
+        <li><b>Дальше</b>Решаем вместе: одна встреча или несколько. Всё, что сказано, остаётся между вами.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Что важно знать</h2>
+      <div class="fact"><span class="tag">конфиденциально</span><p>Содержание встреч не обсуждается с учителями и другими учениками.</p></div>
+      <div class="fact"><span class="tag">без оценок</span><p>Психолог не ставит диагнозы и не делит на «нормальных» и «нет».</p></div>
+      <div class="fact"><span class="tag">добровольно</span><p>Можно прийти, а можно уйти в любой момент — это ваш выбор.</p></div>
+      <p class="muted" style="margin-top:4px">Исключение — ситуации, где есть риск для жизни и здоровья: тогда психолог обязан действовать по закону и сообщить ответственным взрослым.</p>
+    </div>
+    <div class="card">
+      <h2>Контакты</h2>
+      <p>Кабинет 70 · пн–пт, 9:00–16:00<br>Запись: через заявку в приложении или в чате MAX.</p>
+      <button class="btn secondary" id="to-request" type="button">Оставить заявку</button>
+    </div>
+  </section>
+</div>
+
+<nav class="tabs" role="tablist">
+  <div class="inner">
+    <button role="tab" aria-selected="true" data-panel="p-request">
+      <svg viewBox="0 0 24 24"><path d="M8 4h8a2 2 0 0 1 2 2v14l-6-3-6 3V6a2 2 0 0 1 2-2z"/><path d="M9.5 9h5"/></svg>
+      Заявка
+    </button>
+    <button role="tab" aria-selected="false" data-panel="p-wish">
+      <svg viewBox="0 0 24 24"><path d="M12 3l2.3 5.2 5.7.6-4.3 3.8 1.3 5.6L12 15.4 6.9 18.2l1.3-5.6L4 8.8l5.7-.6z"/></svg>
+      Пожелание
+    </button>
+    <button role="tab" aria-selected="false" data-panel="p-help">
+      <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.7-7 9-7 9z"/></svg>
+      Помощь
+    </button>
+    <button role="tab" aria-selected="false" data-panel="p-about">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg>
+      О службе
+    </button>
+  </div>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<dialog class="result" id="dlg">
+  <h3>Заявка готова</h3>
+  <p id="dlg-hint">Скопируйте текст и отправьте его в чате с психологом — или нажмите «Открыть чат».</p>
+  <pre id="dlg-text"></pre>
+  <button class="btn" id="dlg-open" type="button">Открыть чат с психологом</button>
+  <div class="row" style="margin-top:10px">
+    <button class="btn secondary" id="dlg-copy" type="button">Скопировать</button>
+    <button class="btn ghost" id="dlg-close" type="button">Закрыть</button>
+  </div>
+</dialog>
+
+<script>
+/* ============================================================
+   НАСТРОЙКИ СЛУЖБЫ — меняются в одном месте
+   ============================================================ */
+const CONFIG = {
+  psychologist: "Педагог-психолог",
+  cabinet: "кабинет 70",
+  hours: "пн–пт, 9:00–16:00",
+  phone: "",                        // телефон психолога, если есть
+  chatUrl: "https://max.ru/id5903123228_gos",  // ЗАМЕНИТЕ на личный чат психолога в MAX
+};
+
+/* ================= пожелания дня ================= */
+const WISHES = [
+  "Сегодня можно быть не идеальным — достаточно быть настоящим.",
+  "Если день идёт не по плану, у вас есть право на паузу.",
+  "Вы уже сделали сегодня больше, чем кажется со стороны.",
+  "Тревога — не враг. Это способ психики сказать: «мне важна эта история».",
+  "Разрешите себе маленькую радость до того, как всё будет сделано.",
+  "Просить помощи — навык сильных, а не слабых.",
+  "Ошибка — это информация, а не приговор.",
+  "Ваши чувства не обязаны быть удобными для других.",
+  "Сравнение с чужой лентой жизни — самая нечестная игра. Не играйте.",
+  "Сегодня достаточно одного честного разговора — с собой или с кем-то.",
+  "Сон, вода и прогулка лечат чаще, чем кажется.",
+  "Если внутри шумно — выдохните длиннее, чем вдохнули.",
+  "Умение сказать «нет» бережёт то, чему вы скажете «да».",
+  "Вы не обязаны нести всё сразу. Выберите один шаг.",
+  "Не всё, что случилось, — ваша ответственность.",
+  "Сегодня можно не догонять всех. Идти своим темпом — тоже движение.",
+  "То, что вы чувствуете, имеет смысл — даже если слов пока нет.",
+  "Иногда лучший план — лечь спать пораньше.",
+  "Человек рядом может быть уставшим — как и вы. Пожалейте обоих.",
+  "Вы имеете право на перерыв, даже если ничего не «заслужили».",
+  "Плохой день — не плохая жизнь.",
+  "Скажите себе одну фразу, которую сказали бы другу. Ей можно верить.",
+  "Маленькие дела, сделанные регулярно, сильнее редких рывков.",
+  "Ваше тело часто знает раньше головы: прислушайтесь к плечам.",
+  "Не каждую мысль нужно додумывать до конца. Некоторые можно отпустить.",
+  "Попробуйте сегодня заметить три вещи, которые получились.",
+  "Быть «удобным» — дорогая привычка. Сколько она вам стоит?",
+  "Если страшно — уменьшите шаг, а не мечту.",
+  "Вы справлялись раньше. Это не гарантия, но хорошая опора.",
+  "Разрешите себе не знать ответа прямо сейчас.",
+];
+
+const APP_WORDS = [
+  "Доброе утро", "Хорошего дня", "Спокойного вечера", "Пусть день будет мягче",
+];
+
+/* ================= вкладки ================= */
+const tabs = document.querySelectorAll('nav.tabs button');
+function showPanel(id){
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+  tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.panel === id)));
+  if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+tabs.forEach(t => t.addEventListener('click', () => showPanel(t.dataset.panel)));
+function panelFromHash(){
+  const id = location.hash.replace('#','');
+  if (document.getElementById(id)) showPanel(id);
+}
+window.addEventListener('hashchange', panelFromHash);
+
+/* ================= чипсы ================= */
+document.querySelectorAll('.chips').forEach(group => {
+  group.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const g = group.dataset.group;
+    if (g === 'who') {
+      group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+    } else if (g === 'when') {
+      // «Не важно» несовместимо с конкретным временем
+      if (b.dataset.val === 'Не важно') {
+        group.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');
+      } else {
+        const any = group.querySelector('.chip[data-val="Не важно"]');
+        if (any) any.setAttribute('aria-pressed','false');
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        const still = [...group.querySelectorAll('.chip[aria-pressed="true"]')].length;
+        if (!still && any) any.setAttribute('aria-pressed','true');
+      }
+    } else {
+      b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    }
+  });
+});
+function picked(group){
+  return [...document.querySelectorAll('.chips[data-group="'+group+'"] .chip[aria-pressed="true"]')]
+    .map(c => c.dataset.val);
+}
+
+/* ================= пожелание ================= */
+function dayIndex(){
+  const d = new Date();
+  return Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000);
+}
+function renderWish(text){
+  document.getElementById('wish-text').textContent = text;
+}
+function wishOfTheDay(){
+  const w = WISHES[dayIndex() % WISHES.length];
+  renderWish(APP_WORDS[dayIndex() % APP_WORDS.length] + ". " + w);
+}
+document.getElementById('wish-next').addEventListener('click', () => {
+  renderWish(WISHES[Math.floor(Math.random()*WISHES.length)]);
+});
+document.getElementById('wish-share').addEventListener('click', async () => {
+  const text = document.getElementById('wish-text').textContent;
+  if (navigator.share) {
+    try { await navigator.share({text}); return; } catch(e){}
+  }
+  copy(text); toast('Пожелание скопировано');
+});
+
+/* ================= заявка ================= */
+function buildRequest(){
+  const who = picked('who')[0] || 'не указано';
+  const name = document.getElementById('name').value.trim() || 'не указано';
+  const klass = document.getElementById('klass').value || 'не указан';
+  const contact = document.getElementById('contact').value.trim();
+  const topics = picked('topic');
+  const when = picked('when');
+  const comment = document.getElementById('comment').value.trim();
+
+  const lines = [
+    "Заявка на консультацию · психологическая служба",
+    "Кто: " + who,
+    "Имя: " + name,
+    "Класс: " + klass,
+    "Связаться: " + (contact || "не указано"),
+    "Тема: " + (topics.length ? topics.join(", ") : "не указана"),
+    "Удобное время: " + (when.length ? when.join(", ") : "не важно"),
+  ];
+  if (comment) lines.push("Комментарий: " + comment);
+  lines.push("", "Отправлено " + new Date().toLocaleString('ru-RU'));
+  return lines.join("\n");
+}
+document.getElementById('send-request').addEventListener('click', () => {
+  const contact = document.getElementById('contact').value.trim();
+  const consent = document.getElementById('consent').checked;
+  if (!contact) { toast('Укажите, как с вами связаться'); document.getElementById('contact').focus(); return; }
+  if (!consent) { toast('Нужно согласие на обработку данных'); document.getElementById('consent').focus(); return; }
+  const text = buildRequest();
+  const dlg = document.getElementById('dlg');
+  document.getElementById('dlg-text').textContent = text;
+  if (navigator.share) {
+    document.getElementById('dlg-hint').textContent = "Нажмите «Открыть чат» и вставьте текст — или отправьте его через кнопку «Поделиться».";
+  }
+  dlg.showModal();
+});
+document.getElementById('dlg-copy').addEventListener('click', () => {
+  copy(document.getElementById('dlg-text').textContent); toast('Заявка скопирована');
+});
+document.getElementById('dlg-close').addEventListener('click', () => document.getElementById('dlg').close());
+document.getElementById('dlg-open').addEventListener('click', () => {
+  copy(document.getElementById('dlg-text').textContent);
+  window.open(CONFIG.chatUrl, '_blank');
+  toast('Текст скопирован — вставьте его в чате');
+});
+
+/* ================= дыхание ================= */
+let breathTimer = null;
+document.getElementById('bstart').addEventListener('click', () => {
+  const btn = document.getElementById('bstart');
+  const circle = document.getElementById('bcircle');
+  const hint = document.getElementById('bhint');
+  if (breathTimer) {
+    clearTimeout(breathTimer); breathTimer = null;
+    circle.classList.remove('inhale','exhale');
+    circle.textContent = 'дыши'; hint.textContent = '4 секунды вдох · 4 задержка · 6 выдох';
+    btn.textContent = 'Дышать вместе 1 минуту';
+    return;
+  }
+  btn.textContent = 'Остановить';
+  let phase = 0, cycles = 0;
+  const phases = [
+    {txt:'вдох', cls:'inhale', ms:4000, hint:'вдох через нос — 4 секунды'},
+    {txt:'задержка', cls:'', ms:4000, hint:'не дышим — 4 секунды'},
+    {txt:'выдох', cls:'exhale', ms:6000, hint:'выдох через рот — 6 секунд'},
+  ];
+  function step(){
+    if (cycles >= 6) {
+      clearTimeout(breathTimer); breathTimer = null;
+      circle.classList.remove('inhale','exhale');
+      circle.textContent = 'готово'; hint.textContent = 'Как самочувствие? Можно повторить.';
+      btn.textContent = 'Дышать вместе 1 минуту';
+      return;
+    }
+    const p = phases[phase];
+    circle.textContent = p.txt;
+    circle.classList.remove('inhale','exhale');
+    if (p.cls) circle.classList.add(p.cls);
+    hint.textContent = p.hint;
+    breathTimer = setTimeout(() => {
+      phase++;
+      if (phase === 3) { phase = 0; cycles++; }
+      step();
+    }, p.ms);
+  }
+  step();
+});
+
+/* ================= мелочи ================= */
+function copy(text){
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); ta.remove();
+}
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+document.getElementById('phone-psy').addEventListener('click', e => {
+  e.preventDefault();
+  if (CONFIG.phone) location.href = 'tel:' + CONFIG.phone.replace(/[^\d+]/g,'');
+  else { copy(CONFIG.chatUrl); toast('Ссылка на чат скопирована'); }
+});
+document.getElementById('to-request').addEventListener('click', () => showPanel('p-request'));
+
+/* старт */
+panelFromHash();
+wishOfTheDay();
+document.getElementById('wish-date').textContent =
+  new Date().toLocaleDateString('ru-RU', {day:'numeric', month:'long', weekday:'long'});
+</script>
+</body>
+</html>
